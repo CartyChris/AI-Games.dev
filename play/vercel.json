@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    { "source": "/g/:path*", "destination": "/api/g?p=:path*" },
+    { "source": "/gh/:path*", "destination": "/api/gh?p=:path*" },
+    { "source": "/u/:name", "destination": "/api/page?t=u&k=:name" },
+    { "source": "/gp/:slug", "destination": "/api/page?t=g&k=:slug" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+      { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }
+    ]},
+    { "source": "/sdk.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }, { "key": "Access-Control-Allow-Origin", "value": "*" }] }
+  ]
+}

@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><title>preview</title></head><body style="margin:0;background:#0b0b1a">
+<script>
+(function(){
+  var ok = /^https:\/\/((www\.)?ai-games\.dev|ai-games-dev[a-z0-9-]*\.vercel\.app)$/;
+  addEventListener('message', function once(e){
+    if (!ok.test(e.origin) || !e.data || e.data.type !== 'aig-render') return;
+    removeEventListener('message', once);
+    document.open(); document.write(String(e.data.html || '')); document.close();
+  });
+  parent.postMessage({ __aigames: 1, type: 'preview-ready' }, '*');
+})();
+</script></body></html>
