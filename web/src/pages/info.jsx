@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { sb, useApp, title, query, navigate, toast, run, must, n, SITE } from '../lib.js';
+import { sb, useApp, title, query, navigate, toast, run, must, n, SITE, SB_URL, SB_KEY } from '../lib.js';
 import { Empty, Time, Avatar } from '../components.jsx';
 
 export function SignIn() {
@@ -10,7 +10,9 @@ export function SignIn() {
   const [pw, setPw] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [providers, setProviders] = useState({});
   title('Sign in');
+  useEffect(() => { fetch(`${SB_URL}/auth/v1/settings`, { headers: { apikey: SB_KEY } }).then((r) => r.json()).then((s) => setProviders(s.external || {})).catch(() => {}); }, []);
   useEffect(() => { if (app.user) navigate(next.startsWith('/') ? next : '/', { replace: true }); }, [app.user]);
   const redirect = `${location.origin}${next.startsWith('/') ? next : '/'}`;
   async function go(e) {
@@ -33,11 +35,14 @@ export function SignIn() {
         <div class="center"><img src="/favicon.svg" width="64" height="64" alt="" style={{ margin: '0 auto 12px' }} /><h1 style={{ fontSize: '1.8rem' }}>Player 1, ready?</h1>
           <p class="muted">Sign in to post games, follow creators, vote in polls and build your page.</p></div>
         {sent ? <div class="notice info center">📬 Check <b>{email}</b> for your sign-in link. It can take a minute (peek in spam too).</div> : <>
-          <div class="stack">
-            <button class="btn block ghost" onClick={() => oauth('github')}>🐙 Continue with GitHub</button>
-            <button class="btn block ghost" onClick={() => oauth('google')}>🟢 Continue with Google</button>
-          </div>
-          <p class="center dim small" style={{ margin: '16px 0' }}>or use email</p>
+          {(providers.github || providers.google || providers.discord) && <>
+            <div class="stack">
+              {providers.github && <button class="btn block ghost" onClick={() => oauth('github')}>🐙 Continue with GitHub</button>}
+              {providers.google && <button class="btn block ghost" onClick={() => oauth('google')}>🟢 Continue with Google</button>}
+              {providers.discord && <button class="btn block ghost" onClick={() => oauth('discord')}>💬 Continue with Discord</button>}
+            </div>
+            <p class="center dim small" style={{ margin: '16px 0' }}>or use email</p>
+          </>}
           <form class="stack" onSubmit={go}>
             <input type="email" required value={email} onInput={(e) => setEmail(e.target.value)} placeholder="you@example.com" autocomplete="email" />
             {mode !== 'magic' && <input type="password" required minLength={8} value={pw} onInput={(e) => setPw(e.target.value)} placeholder="Password (8+ characters)" autocomplete={mode === 'signup' ? 'new-password' : 'current-password'} />}
