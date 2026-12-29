@@ -13,6 +13,6 @@ Git history: /mnt/project-files/ai-games-dev.bundle (`git clone ai-games-dev.bun
 - Domain: wait for Chris's yes before pointing ai-games.dev anywhere.
 
 ## Next
-1. Push to github.com/CartyChris/AI-Games.dev (empty, public as of Dec 29; push waits on Chris choosing private or public). Then import two Vercel projects (root web, root play).
+1. Push to github.com/CartyChris/AI-Games.dev (public, Chris chose to keep it public Dec 29). Then import two Vercel projects (root web, root play).
 2. If play project URL != ai-games-play.vercel.app, update PLAY in web/src/lib.js, web/vercel.json frame-src, play/api/page.js, play/preview.html.
 3. Supabase Auth URL config, make Chris admin, assign official games to his profile.
