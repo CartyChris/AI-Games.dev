@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { sb, useApp, n, ago, title, toast, run, must, navigate, blip, confetti, playerUrl, PLAY, SANDBOX, PAGE_SANDBOX, CATEGORIES, LICENSES, query, isHttps, hostOf, state } from '../lib.js';
 import { Avatar, Cover, Empty, Modal, Tabs, ReportButton, FollowButton, LinkList, needUser, Time, iconFor } from '../components.jsx';
 import { forkGame, downloadGame } from '../upload.js';
+import { fallbackBySlug } from '../fallback.js';
 
 const GAME_SELECT = '*, owner:profiles!games_owner_id_fkey(id,username,display_name,avatar_url,github_username), parent:games!games_forked_from_fkey(slug,title,owner:profiles!games_owner_id_fkey(username))';
 
@@ -13,8 +14,10 @@ export function GamePage({ slug, route }) {
   const [liked, setLiked] = useState(false);
   const [modal, setModal] = useState(null);
   const reload = async () => {
-    const { data } = await sb.from('games').select(GAME_SELECT).eq('slug', slug).maybeSingle();
-    if (!data) setMissing(true); else { setG(data); setMissing(false); }
+    const { data, error } = await sb.from('games').select(GAME_SELECT).eq('slug', slug).maybeSingle()
+      .then((r) => r, (e) => ({ data: null, error: e }));
+    const row = data || (error ? fallbackBySlug(slug) : null);
+    if (!row) setMissing(true); else { setG(row); setMissing(false); }
   };
   useEffect(() => { setG(null); setMissing(false); reload(); setTab(query().tab || 'about'); }, [slug]);
   useEffect(() => { if (g) title(g.title); }, [g?.title]);
