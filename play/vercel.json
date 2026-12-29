@@ -3,7 +3,8 @@
     { "source": "/g/:path*", "destination": "/api/g?p=:path*" },
     { "source": "/gh/:path*", "destination": "/api/gh?p=:path*" },
     { "source": "/u/:name", "destination": "/api/page?t=u&k=:name" },
-    { "source": "/gp/:slug", "destination": "/api/page?t=g&k=:slug" }
+    { "source": "/gp/:slug", "destination": "/api/page?t=g&k=:slug" },
+    { "source": "/s/:name/:page", "destination": "/api/page?t=s&k=:name&p=:page" }
   ],
   "headers": [
     { "source": "/(.*)", "headers": [

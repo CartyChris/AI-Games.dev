@@ -8,6 +8,7 @@ import { GamePage, EmbedPage } from './pages/game.jsx';
 import { Editor } from './pages/editor.jsx';
 import { ProfilePage, Studio } from './pages/profile.jsx';
 import { Community, Jams, JamPage } from './pages/community.jsx';
+import { Spaces, SpacePage } from './pages/spaces.jsx';
 import { SignIn, Docs, Rules, About, Admin, NotFound } from './pages/info.jsx';
 
 const routes = [
@@ -19,6 +20,8 @@ const routes = [
   [/^\/g\/([a-z0-9-]+)\/edit$/, (m) => <Editor slug={m[1]} />],
   [/^\/g\/([a-z0-9-]+)$/, (m, r) => <GamePage slug={m[1]} route={r} />],
   [/^\/u\/([A-Za-z0-9_]+)$/, (m) => <ProfilePage username={m[1]} />],
+  [/^\/u\/([A-Za-z0-9_]+)\/([a-z0-9][a-z0-9-]{0,39})$/, (m) => <SpacePage username={m[1]} slug={m[2]} />],
+  [/^\/spaces$/, () => <Spaces />],
   [/^\/me$/, () => <Me />],
   [/^\/studio$/, () => <Studio />],
   [/^\/community$/, () => <Community />],

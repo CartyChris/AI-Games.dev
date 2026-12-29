@@ -326,10 +326,13 @@ export function CustomCode({ kind, g, set, profile }) {
   const k = { html: keys[0], css: keys[1], js: keys[2] }[tab];
   const doc = composeCustomPage(kind, kind === 'game'
     ? { game: g, profile: profile || {}, playerUrl: '' }
-    : { profile: g, games: g.__games || [], friends: g.__friends || [], guestbook: [], stats: g.__stats },
+    : kind === 'space'
+      ? { profile: profile || {}, page: g, blocks: g.blocks || [], games: profile?.__games || [], pages: [{ slug: g.slug, title: g.title }] }
+      : { profile: g, games: g.__games || [], friends: g.__friends || [], guestbook: [], stats: g.__stats, pages: g.__pages || [] },
   { html: g[keys[0]], css: g[keys[1]], js: g[keys[2]] }, location.origin);
   const vars = kind === 'game' ? ['title', 'tagline', 'description', 'cover', 'player', 'plays', 'likes', 'display_name', 'profile_url']
-    : ['display_name', 'username', 'bio', 'avatar', 'banner', 'mood', 'now_playing', 'location', 'github', 'games', 'friends', 'guestbook', 'links', 'followers'];
+    : kind === 'space' ? ['page_title', 'blocks', 'pages', 'display_name', 'username', 'avatar', 'profile_url', 'games', 'links']
+    : ['display_name', 'username', 'bio', 'avatar', 'banner', 'mood', 'now_playing', 'location', 'github', 'games', 'friends', 'guestbook', 'links', 'blocks', 'pages', 'followers'];
   return (
     <div class="split">
       <div class="stack">

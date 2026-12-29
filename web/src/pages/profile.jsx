@@ -5,6 +5,7 @@ import { ACTIVITY_SELECT, activityText, activityHref } from './browse.jsx';
 import { ThemePicker, LayoutPicker } from './themes.jsx';
 import { CustomCode } from './editor.jsx';
 import { uploadImage } from '../upload.js';
+import { SpaceBlocks, CustomFrame, PageTabs, usePages, BlocksEditor, PagesManager, cleanBlocks } from './spaces.jsx';
 
 const CARD_COLS = 'id,slug,title,tagline,category,kind,cover_url,tags,plays,likes_count,forks_count,comments_count,allow_fork,is_official,featured,forked_from,created_at,owner_username,owner_name,owner_avatar';
 
@@ -39,6 +40,7 @@ export function ProfilePage({ username }) {
   const [games, setGames] = useState({ loading: true, games: [] });
   const [friends, setFriends] = useState([]);
   const [feed, setFeed] = useState([]);
+  const pages = usePages(p?.id);
   useEffect(() => {
     setP(null); setMissing(false);
     (async () => {
@@ -61,6 +63,7 @@ export function ProfilePage({ username }) {
   if (!p) return <div class="wrap section"><div class="skeleton" style={{ height: 520 }} /></div>;
   const mine = app.user?.id === p.id;
   const xp = xpOf(stats);
+  const tabs = <PageTabs username={p.username} pages={pages} />;
 
   if (p.custom_enabled && p.custom_html) {
     return (
@@ -69,7 +72,8 @@ export function ProfilePage({ username }) {
           <div class="row"><Avatar p={p} size="md" /><div><b>{p.display_name || p.username}</b><div class="dim small">@{p.username} · Level {xp.level} · {n(stats?.followers)} followers</div></div></div>
           <div class="row">{mine ? <a class="btn sm yellow" href="/studio">✎ Edit my page</a> : <><FollowButton userId={p.id} /><ReportButton type="profile" id={p.id} small /></>}</div>
         </div>
-        <CustomFrame username={p.username} />
+        {tabs}
+        <CustomFrame src={`${PLAY}/u/${p.username}`} label={`${p.username}'s page`} />
         <div class="section"><Guestbook p={p} mine={mine} /></div>
       </div>
     );
@@ -89,6 +93,7 @@ export function ProfilePage({ username }) {
             {mine ? <><a class="btn sm yellow" href="/studio">✎ Customize page</a><a class="btn sm" href="/new">＋ Upload</a></> : <><FollowButton userId={p.id} /><ReportButton type="profile" id={p.id} small /></>}
           </div>
         </div>
+        {pages.length > 0 && <div style={{ padding: '0 18px' }}>{tabs}</div>}
         <div class="pf-body">
           <div class="stack" style={{ gap: 16, alignContent: 'start' }}>
             {(p.mood || p.now_playing) && <div class="box mood">
@@ -121,6 +126,7 @@ export function ProfilePage({ username }) {
             </div>
           </div>
           <div class="stack" style={{ gap: 16, alignContent: 'start', minWidth: 0 }}>
+            {(p.blocks || []).length > 0 && <div class="box"><h3>{p.display_name || p.username}'s Space</h3><SpaceBlocks blocks={p.blocks} /></div>}
             <div class="box"><h3>About me</h3><p style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{p.bio || (mine ? 'Tell people who you are and what you make. Edit this in your studio.' : 'This player is still writing their story.')}</p></div>
             <div class="box"><h3>Games & builds</h3>
               <CardGrid {...games} cls="sm" empty={<p class="small" style={{ margin: 0, opacity: .7 }}>{mine ? <>Nothing posted yet. <a href="/new">Upload your first game →</a></> : 'No games yet.'}</p>} /></div>
@@ -132,16 +138,6 @@ export function ProfilePage({ username }) {
       </div>
     </div>
   );
-}
-
-function CustomFrame({ username }) {
-  const ref = useRef();
-  const [h, setH] = useState(900);
-  useEffect(() => {
-    const onMsg = (e) => { if (e.origin === PLAY && e.source === ref.current?.contentWindow && e.data?.type === 'height') setH(Math.min(Math.max(e.data.h, 300), 12000)); };
-    addEventListener('message', onMsg); return () => removeEventListener('message', onMsg);
-  }, []);
-  return <iframe ref={ref} class="custom-frame" style={{ height: h }} src={`${PLAY}/u/${username}`} sandbox={PAGE_SANDBOX} title={`${username}'s page`} />;
 }
 
 function Guestbook({ p, mine, boxed }) {
@@ -174,7 +170,7 @@ function Guestbook({ p, mine, boxed }) {
 }
 
 /* ---------------- studio (profile editor) ---------------- */
-const FIELDS = ['username', 'display_name', 'bio', 'avatar_url', 'banner_url', 'mood', 'now_playing', 'location', 'github_username', 'website', 'links', 'theme', 'layout', 'accent', 'custom_enabled', 'custom_html', 'custom_css', 'custom_js', 'top_friends'];
+const FIELDS = ['username', 'display_name', 'bio', 'avatar_url', 'banner_url', 'mood', 'now_playing', 'location', 'github_username', 'website', 'links', 'theme', 'layout', 'accent', 'custom_enabled', 'custom_html', 'custom_css', 'custom_js', 'top_friends', 'blocks'];
 export const PROFILE_STARTER_HTML = `<div class="page">
   <div class="banner"><img class="av" src="{{avatar}}" alt=""><h1>{{display_name}}</h1><p>@{{username}} · {{mood}}</p></div>
   <marquee>✨ Welcome to my corner of ai-games.dev ✨</marquee>
@@ -211,7 +207,7 @@ export function Studio() {
   useEffect(() => {
     if (!app.profile) return;
     const p = app.profile;
-    setF(Object.fromEntries(FIELDS.map((k) => [k, p[k] ?? (k === 'links' || k === 'top_friends' ? [] : k === 'custom_enabled' ? false : '')])));
+    setF(Object.fromEntries(FIELDS.map((k) => [k, p[k] ?? (k === 'links' || k === 'top_friends' || k === 'blocks' ? [] : k === 'custom_enabled' ? false : '')])));
     sb.from('follows').select('followee:profiles!follows_followee_id_fkey(id,username,display_name,avatar_url)').eq('follower_id', p.id).limit(200).then(({ data }) => setFollowing((data || []).map((x) => x.followee)));
     sb.from('games').select('slug,title,tagline,cover_url').eq('owner_id', p.id).eq('status', 'published').limit(12).then(({ data }) => setGames(data || []));
   }, [app.profile?.id]);
@@ -227,16 +223,17 @@ export function Studio() {
     if (f.github_username && !/^[A-Za-z0-9-]{1,39}$/.test(f.github_username)) return toast('That GitHub username looks off.', 'err');
     for (const k of ['avatar_url', 'banner_url', 'website']) if (f[k] && !isHttps(f[k])) return toast(`${k.replace('_url', '')} must be an https:// link`, 'err');
     setSaving(true);
-    const patch = { ...f, links: cleanLinks(f.links), github_username: f.github_username || null, website: f.website || null };
+    const patch = { ...f, links: cleanLinks(f.links), blocks: cleanBlocks(f.blocks), github_username: f.github_username || null, website: f.website || null };
     for (const k of ['display_name', 'bio', 'avatar_url', 'banner_url', 'mood', 'now_playing', 'location', 'custom_html', 'custom_css', 'custom_js']) patch[k] = patch[k] || null;
     const r = await run(async () => must(await sb.from('profiles').update(patch).eq('id', app.user.id)), 'Saved! Looking good.');
     setSaving(false);
     if (r !== undefined) { await loadProfile(); navigate('/u/' + f.username); }
   }
-  const preview = { ...f, __games: games, __friends: following.filter((x) => f.top_friends.includes(x.id)), __stats: null };
+  const preview = { ...f, blocks: cleanBlocks(f.blocks), __games: games, __friends: following.filter((x) => f.top_friends.includes(x.id)), __stats: null };
   return (
+    <>
     <form class="wrap" onSubmit={save} style={{ marginTop: 28 }}>
-      <div class="row between"><div><span class="kicker">Your studio</span><h1>Make your page yours</h1></div>
+      <div class="row between"><div><span class="kicker">Your studio</span><h1>Make your Space yours</h1></div>
         <div class="row"><a class="btn ghost" href={`/u/${app.profile.username}`}>View my page</a><button class="btn lime" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button></div></div>
 
       <section class="panel stack mt">
@@ -260,6 +257,13 @@ export function Studio() {
           <label class="field">Website<input value={f.website || ''} onInput={(e) => set('website', e.target.value.trim())} placeholder="https://…" /></label>
           <div class="field full">Your other projects, Vercel sites, apps & socials<LinkListEditor value={f.links} onChange={(v) => set('links', v)} max={24} labelPh="My AI agent" urlPh="https://my-agent.vercel.app" /></div>
         </div>
+      </section>
+
+      <section class="panel stack mt" id="space">
+        <h2 style={{ marginBottom: 0 }}>🎛️ Your Space: music, videos, games, repos & more</h2>
+        <p class="muted small" style={{ margin: 0 }}>No code needed. Paste a link and it becomes a player or a card on your page. With your own HTML on, place them anywhere with <code>{'{{blocks}}'}</code>.</p>
+        <BlocksEditor value={f.blocks} onChange={(v) => set('blocks', v)} />
+        {cleanBlocks(f.blocks).length > 0 && <><b class="small">Preview</b><div class={`pf theme-${f.theme}`}><div class="pf-body" style={{ gridTemplateColumns: '1fr' }}><div class="box"><SpaceBlocks blocks={cleanBlocks(f.blocks)} /></div></div></div></>}
       </section>
 
       <section class="panel stack mt">
@@ -287,5 +291,7 @@ export function Studio() {
       </section>
       <div class="row mt" style={{ justifyContent: 'flex-end' }}><button class="btn lg lime" disabled={saving}>{saving ? 'Saving…' : 'Save my page'}</button></div>
     </form>
+    <div class="wrap"><PagesManager /></div>
+    </>
   );
 }

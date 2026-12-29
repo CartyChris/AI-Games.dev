@@ -74,6 +74,7 @@ export function Nav({ route }) {
         <nav class={`nav-links ${open ? 'open' : ''}`}>
           <a class={on('/explore')} href="/explore">Explore</a>
           <a class={on('/lab')} href="/lab">The Lab</a>
+          <a class={on('/spaces')} href="/spaces">Spaces</a>
           <a class={on('/community')} href="/community">Community</a>
           <a class={on('/jams')} href="/jams">Jams</a>
           <a class={on('/docs')} href="/docs">Make games</a>
@@ -109,7 +110,7 @@ export function Footer() {
         </div>
         <div><h4>Play</h4><a href="/explore">All games</a><a href="/explore?sort=new">New</a><a href="/lab">The Lab</a><a href="/random">Random game 🎲</a></div>
         <div><h4>Create</h4><a href="/new">Upload a game</a><a href="/studio">Customize your page</a><a href="/docs">Game SDK</a><a href="/jams">Game jams</a></div>
-        <div><h4>Community</h4><a href="/community">Activity</a><a href="/rules">Community rules</a><a href="/about">About</a>{app.profile?.is_admin && <a href="/admin">Moderation</a>}</div>
+        <div><h4>Community</h4><a href="/spaces">Spaces</a><a href="/community">Activity</a><a href="/rules">Community rules</a><a href="/about">About</a>{app.profile?.is_admin && <a href="/admin">Moderation</a>}</div>
       </div>
       <div class="wrap mt"><p class="dim tiny">© {new Date().getFullYear()} ai-games.dev · Games are made and owned by their creators. Psst: try ↑↑↓↓←→←→BA.</p></div>
     </footer>
