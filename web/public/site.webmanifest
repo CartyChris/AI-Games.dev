@@ -1,7 +1,7 @@
 {
   "name": "ai-games.dev",
   "short_name": "ai-games",
-  "description": "The arcade for AI-made games.",
+  "description": "The social game-dev network for AI devs.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a18",

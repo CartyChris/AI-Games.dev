@@ -31,12 +31,12 @@ export function Home() {
       <section class="hero wrap">
         <div class="hero-grid">
           <div>
-            <span class="kicker">★ The arcade for AI-made games ★</span>
-            <h1><span class="l1">Play it.</span><span class="l2">Remix it. Ship it.</span></h1>
-            <p class="lead">Post your browser game in seconds, play everyone else's, fork the ones that are open, and build a page that's 100% you, right down to your own HTML.</p>
+            <span class="kicker">★ The social game-dev network for AI devs ★</span>
+            <h1><span class="l1">Build it with AI.</span><span class="l2">Share it. Remix it.</span></h1>
+            <p class="lead">Your home base as an AI game dev. Share your builds and the stack behind them, follow other devs, fork what's open, and get real feedback through polls and playtests. Your page is yours, right down to your own HTML.</p>
             <div class="row hero-cta">
               <a class="btn lg" href="/explore">▶ Start playing</a>
-              <a class="btn lg cyan" href="/new">＋ Post your game</a>
+              <a class="btn lg cyan" href="/new">＋ Share your build</a>
               <a class="btn lg ghost hide-sm" href="/random" onClick={() => blip('coin')}><span class="coin">INSERT COIN</span></a>
             </div>
             {stats && Number(stats.games) > 0 ? (
@@ -47,7 +47,7 @@ export function Home() {
                 <div><b>{n(stats.forks)}</b><span>remixes</span></div>
               </div>
             ) : (
-              <div class="pill-row"><span class="chip">🎮 Free to post</span><span class="chip">⑂ Fork with permission</span><span class="chip">🎨 Custom HTML pages</span><span class="chip">🔒 Sandboxed games</span></div>
+              <div class="pill-row"><span class="chip">👥 Follow devs</span><span class="chip">⑂ Fork with permission</span><span class="chip">🗳️ Polls & feedback</span><span class="chip">🎨 Custom HTML pages</span><span class="chip">🔒 Sandboxed games</span></div>
             )}
           </div>
           <a class="cabinet float" href={cur ? `/g/${cur.slug}` : '/explore'} aria-label={cur ? `Now showing: ${cur.title}` : 'Explore games'}>
@@ -121,8 +121,8 @@ export function Home() {
         </section>
 
         <section class="section">
-          <span class="kicker">Why it's fun here</span>
-          <h2>More than a game shelf</h2>
+          <span class="kicker">Built for AI devs</span>
+          <h2>A community, not just a game shelf</h2>
           <div class="features mt">
             {[
               ['🚀', 'Post in seconds', 'HTML file, zip, folder or GitHub repo. It plays instantly in a sandbox.', '--pink'],
@@ -144,8 +144,8 @@ export function Home() {
 
         <section class="section panel final-cta">
           <span class="kicker">Player 2 has entered the game</span>
-          <h2>Made something with AI? Put it in the arcade.</h2>
-          <p class="muted">Free to post. You keep ownership, and you decide who can fork it.</p>
+          <h2>Building games with AI? Come build in public.</h2>
+          <p class="muted">Free to join. Share your work, find your people, and you decide who can fork it.</p>
           <div class="row" style={{ justifyContent: 'center' }}><a class="btn lg lime" href="/new">＋ Upload a game</a><a class="btn lg ghost" href="/studio">🎨 Make my page</a></div>
         </section>
       </div>

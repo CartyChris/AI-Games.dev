@@ -184,4 +184,4 @@ export const LICENSES = {
 };
 export const TOOL_SUGGESTIONS = ['Claude', 'Claude Code', 'ChatGPT', 'Codex', 'Cursor', 'Gemini', 'Grok', 'DeepSeek', 'Copilot', 'v0', 'Bolt', 'Lovable', 'Replit',
   'Three.js', 'Phaser', 'PixiJS', 'Babylon.js', 'Godot', 'Unity', 'Kaboom', 'p5.js', 'Meshy', 'Suno', 'Midjourney'];
-export function title(t) { document.title = t ? `${t} · ai-games.dev` : 'ai-games.dev · Play, remix and share AI-made games'; }
+export function title(t) { document.title = t ? `${t} · ai-games.dev` : 'ai-games.dev · The social game-dev network for AI devs'; }
