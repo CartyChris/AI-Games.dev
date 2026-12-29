@@ -16,3 +16,10 @@ Git history: /mnt/project-files/ai-games-dev.bundle (`git clone ai-games-dev.bun
 1. Push to github.com/CartyChris/AI-Games.dev (public, Chris chose to keep it public Dec 29). Then import two Vercel projects (root web, root play).
 2. If play project URL != ai-games-play.vercel.app, update PLAY in web/src/lib.js, web/vercel.json frame-src, play/api/page.js, play/preview.html.
 3. Supabase Auth URL config, make Chris admin, assign official games to his profile.
+
+## Spaces (Dec 29, commit 30f3525)
+- Migration 003_spaces.sql applied to Supabase: profiles.blocks (jsonb, <=40), space_pages table (<=12 per user, RLS, column grants, rate limit 10/hour), space_cards view.
+- Security tests (rolled back) all passed: own-only insert/update/delete, owner_id not updatable, private pages hidden from others and anon, block and slug checks, rate limit, 12-page cap, is_admin still blocked.
+- Web: /spaces browse, /u/:name/:page pages, Studio "Your Space" block editor (paste a link) and "More pages" manager. Blocks rendered by compose.js (blocksHtml) with an allow-list of players (YouTube nocookie, Vimeo, Twitch, Spotify, SoundCloud, CodePen); everything else is a link card.
+- Play: /s/:name/:page serves custom-code pages sandboxed. Tags {{blocks}}, {{pages}}, {{page_title}}.
+- web/vercel.json frame-src now allows those players.
